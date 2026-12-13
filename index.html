@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Bare Wire — Smart Lab Access &amp; Attendance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-card: #151f32;
+      --bg-card-hover: #1b2840;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139, 92, 246, 0.14);
+      --cyan: #06b6d4;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --sidebar-w: 264px;
+      --font: "Plus Jakarta Sans", "Cairo", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html[dir="rtl"] {
+      --font: "Cairo", "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    h1, h2, h3, h4, .card-title {
+      letter-spacing: -0.02em;
+    }
+
+    html[dir="rtl"] h1,
+    html[dir="rtl"] h2,
+    html[dir="rtl"] h3,
+    html[dir="rtl"] h4,
+    html[dir="rtl"] .card-title,
+    html[dir="rtl"] .kpi-value {
+      letter-spacing: 0;
+    }
+
+    .kpi-value, .clock-pill, .donut-center strong, .legend-row strong, td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-elevated);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      padding: 22px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav {
+      padding: 16px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      padding: 10px 12px 6px;
+      font-weight: 600;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: start;
+      width: 100%;
+      transition: all 0.18s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(59, 130, 246, 0.28);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      margin-inline-start: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--rose-soft);
+      color: var(--rose);
+      display: none;
+    }
+
+    .nav-badge.show { display: inline-block; }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .broker-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    .broker-mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .broker-mini code {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ================= MAIN ================= */
+    .main {
+      margin-inline-start: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    body.light .topbar {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .menu-btn {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      place-items: center;
+    }
+
+    .page-title h2 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .page-title p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .status-pill.connected {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--emerald);
+    }
+
+    .status-pill.connecting {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+    }
+
+    .status-pill.disconnected {
+      background: var(--rose-soft);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--rose);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.connected .dot {
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .content {
+      padding: 24px 26px 40px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-pane { display: none; animation: fadeIn 0.22s ease; }
+    .tab-pane.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= ALERT BANNER ================= */
+    .alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.2), rgba(244, 63, 94, 0.08));
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      animation: alertShake 0.4s ease;
+    }
+
+    .alert-banner.show { display: flex; }
+
+    @keyframes alertShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .alert-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--rose);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* ================= GRID & CARDS ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .kpi-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .kpi-ico.blue { background: var(--primary-soft); color: var(--primary); }
+    .kpi-ico.emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .kpi-ico.rose { background: var(--rose-soft); color: var(--rose); }
+    .kpi-ico.violet { background: var(--violet-soft); color: var(--violet); }
+    .kpi-ico.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .door-open-card {
+      border-color: rgba(16, 185, 129, 0.5) !important;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.14), var(--bg-card) 60%);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ================= REMOTE CONTROLS ================= */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ctrl-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .ctrl-btn:active { transform: scale(0.97); }
+
+    .ctrl-btn.pulse-btn {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.12));
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #60a5fa;
+    }
+
+    .ctrl-btn.open-btn {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.08));
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .ctrl-btn.close-btn {
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.18), rgba(244, 63, 94, 0.07));
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fb7185;
+    }
+
+    .ctrl-btn strong { font-size: 14px; color: var(--text); }
+    .ctrl-btn small { font-size: 11px; color: var(--text-muted); }
+
+    .cmd-feedback {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cmd-feedback code {
+      font-family: var(--mono);
+      color: var(--cyan);
+      font-size: 11px;
+    }
+
+    /* ================= INSIDE LAB LIST ================= */
+    .inside-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .inside-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .inside-info { flex: 1; min-width: 0; }
+    .inside-info strong { font-size: 14px; display: block; }
+    .inside-info span { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-dim);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* ================= ANALYTICS MINI CHART ================= */
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .donut-center strong { font-size: 24px; font-weight: 800; }
+    .donut-center span { font-size: 11px; color: var(--text-muted); }
+
+    .legend-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .legend-left { display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* ================= TABLE & FILTERS ================= */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .search-input {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      min-width: 210px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+
+    .btn-danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-danger:hover { background: var(--rose); color: #fff; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: start;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+
+    tbody tr:hover { background: rgba(59, 130, 246, 0.05); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge.granted { background: var(--emerald-soft); color: var(--emerald); }
+    .badge.denied { background: var(--rose-soft); color: var(--rose); }
+    .badge.checkin { background: var(--primary-soft); color: var(--primary); }
+    .badge.checkout { background: var(--amber-soft); color: var(--amber); }
+    .badge.remote { background: var(--violet-soft); color: var(--violet); }
+
+    .uid-code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* ================= BLOCK DIAGRAM ================= */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+      margin: 14px 0 20px;
+    }
+
+    .arch-node {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arch-node.highlight {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: linear-gradient(165deg, rgba(59, 130, 246, 0.14), var(--bg-elevated));
+    }
+
+    .arch-node h4 { font-size: 14px; }
+    .arch-node p { font-size: 11.5px; color: var(--text-muted); }
+
+    .arch-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-top: auto;
+    }
+
+    /* ================= MQTT TERMINAL ================= */
+    .terminal {
+      background: #060a14;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .term-line { line-height: 1.5; word-break: break-all; }
+    .term-time { color: #64748b; }
+    .term-topic { color: #38bdf8; font-weight: 700; }
+    .term-in { color: #34d399; }
+    .term-out { color: #c084fc; }
+    .term-err { color: #fb7185; }
+
+    /* ================= USERS & TEAM GRIDS ================= */
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .user-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .member-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .member-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .member-card strong { font-size: 13.5px; display: block; }
+    .member-card span { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+
+    .hero-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(6, 182, 212, 0.08));
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 440px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-control:focus { border-color: var(--primary); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-end: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-inline-start: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      animation: slideIn 0.22s ease;
+    }
+
+    .toast.success { border-inline-start-color: var(--emerald); }
+    .toast.error { border-inline-start-color: var(--rose); }
+    .toast.warn { border-inline-start-color: var(--amber); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .arch-flow { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      html[dir="rtl"] .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-inline-start: 0; }
+      .menu-btn { display: grid; }
+      .control-grid { grid-template-columns: 1fr; }
+      .arch-flow { grid-template-columns: 1fr; }
+      .chart-wrap { grid-template-columns: 1fr; }
+    }
+
+    #doorStatusValue {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    html[dir="rtl"] #doorStatusValue {
+      font-family: var(--font);
+      letter-spacing: 0;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .mode-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .esp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .esp-pill.online {
+      background: rgba(6, 182, 212, 0.14);
+      border-color: rgba(6, 182, 212, 0.35);
+      color: var(--cyan);
+    }
+
+    .esp-pill.offline {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: var(--amber);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tele-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .tele-item span { color: var(--text-muted); }
+    .tele-item strong { font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+
+    @media (max-width: 900px) {
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>LabGuard IoT</h1>
+        <span data-i18n="brandSub">The Bare Wire • Smart Lab</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label" data-i18n="navMain">Operations</div>
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span data-i18n="tabDashboard">Live Dashboard</span>
+        <span class="nav-badge" id="alertNavBadge">0</span>
+      </button>
+
+      <button class="nav-item" data-tab="users" onclick="switchTab('users', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="tabUsers">Authorized Cards</span>
+      </button>
+
+      <div class="nav-label" data-i18n="navTech">IoT &amp; Presentation</div>
+      <button class="nav-item" data-tab="architecture" onclick="switchTab('architecture', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span data-i18n="tabArch">Architecture &amp; MQTT</span>
+      </button>
+
+      <button class="nav-item" data-tab="about" onclick="switchTab('about', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span data-i18n="tabAbout">Project &amp; Team</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="broker-mini">
+        <div class="broker-mini-top">
+          <strong data-i18n="brokerLabel">MQTT Cloud / Edge</strong>
+          <button class="pill-btn" style="padding:2px 8px;font-size:11px" onclick="openBrokerModal()" data-i18n="btnConfig">Config</button>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btnModeCloud" onclick="applyPreset('cloud')">☁️ Cloud</button>
+          <button class="mode-btn" id="btnModeLocal" onclick="applyPreset('local')">💻 Local</button>
+        </div>
+        <code id="sidebarBrokerUrl">wss://broker.emqx.io:8084/mqtt</code>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN AREA ================= -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="page-title">
+          <h2 id="topbarTitle" data-i18n="titleDashboard">Lab Access Control &amp; Attendance</h2>
+          <p data-i18n="subtitleDashboard">Real-time ESP32 + RFID + MQTT WebSockets Monitoring</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="clock-pill" id="liveClock">--:--:--</span>
+        <span class="esp-pill offline" id="espStatusPill" title="ESP32 Last Will &amp; Testament (LWT) Status">
+          <span class="dot"></span>
+          <span id="espStatusText">ESP32: Waiting</span>
+        </span>
+        <button class="status-pill disconnected" id="mqttStatusPill" onclick="openBrokerModal()">
+          <span class="dot"></span>
+          <span id="mqttStatusText">Disconnected</span>
+        </button>
+        <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="Alert Sound">
+          <span id="soundIcon">🔊</span>
+          <span data-i18n="btnSound">Sound</span>
+        </button>
+        <button class="icon-btn" onclick="toggleLang()" id="langBtn">عربي</button>
+        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Theme">☀️</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- LIVE SECURITY ALERT BANNER -->
+      <div class="alert-banner" id="securityBanner">
+        <div class="alert-banner-left">
+          <div class="alert-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <strong style="color:var(--rose);font-size:14px" data-i18n="alertTitle">SECURITY ALERT: Unauthorized RFID Card Detected!</strong>
+            <div style="font-size:12.5px;color:var(--text-muted)" id="securityBannerMsg">Card UID: -- attempted access.</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost" onclick="dismissBanner()" data-i18n="btnDismiss">Dismiss</button>
+      </div>
+
+      <!-- ================= TAB 1: DASHBOARD ================= -->
+      <section class="tab-pane active" id="tab-dashboard">
+        <!-- LIVE HARDWARE TELEMETRY STRIP -->
+        <div class="telemetry-strip">
+          <div class="tele-item">
+            <span data-i18n="teleLink">Broker Mode</span>
+            <strong id="teleMode" style="color:var(--primary)">EMQX CLOUD</strong>
+          </div>
+          <div class="tele-item">
+            <span data-i18n="teleRssi">ESP32 Wi-Fi Signal</span>
+            <strong id="teleRssi">-- dBm</strong>
+          </div>
+          <div class="tele-item">
+            <span data-i18n="teleIp">ESP32 Local IP</span>
+            <strong id="teleIp">--.--.--.--</strong>
+          </div>
+          <div class="tele-item">
+            <span data-i18n="teleUptime">Device Uptime</span>
+            <strong id="teleUptime">00:00:00</strong>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-grid">
+          <div class="card kpi-card" id="doorKpiCard">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiDoor">Door Status</span>
+              <div class="kpi-ico emerald" id="doorKpiIco">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="doorStatusValue">CLOSED</div>
+            <div class="kpi-sub" id="doorStatusSub" data-i18n="kpiDoorSub">Waiting for ESP32 retained state</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiInside">Currently Inside Lab</span>
+              <div class="kpi-ico blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="insideCountValue">0</div>
+            <div class="kpi-sub" data-i18n="kpiInsideSub">Smart Check-In / Check-Out tracker</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiGranted">Granted Access</span>
+              <div class="kpi-ico violet">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="grantedCountValue">0</div>
+            <div class="kpi-sub" id="totalEventsSub">0 total scan events logged</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiDenied">Security Alerts</span>
+              <div class="kpi-ico rose">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="deniedCountValue" style="color:var(--rose)">0</div>
+            <div class="kpi-sub" id="lastAlertSub" data-i18n="kpiDeniedSub">No unauthorized attempts</div>
+          </div>
+        </div>
+
+        <!-- REMOTE CONTROL + INSIDE LAB & ANALYTICS -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="remoteTitle">Remote Door Control (Two-Way MQTT)</div>
+                <div class="card-subtitle" data-i18n="remoteSub">Publishes live actuator commands directly to ESP32 servo</div>
+              </div>
+              <span class="badge remote">thebarewire/sec6/lab/door/cmd</span>
+            </div>
+
+            <div class="control-grid">
+              <button class="ctrl-btn pulse-btn" onclick="sendDoorCommand('PULSE')">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <strong data-i18n="cmdPulse">Pulse Open (3s)</strong>
+                <small data-i18n="cmdPulseSub">Auto-close after 3s</small>
+              </button>
+
+              <button class="ctrl-btn open-btn" onclick="sendDoorCommand('OPEN')">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                <strong data-i18n="cmdOpen">Unlock / Hold Open</strong>
+                <small data-i18n="cmdOpenSub">Keep door unlocked</small>
+              </button>
+
+              <button class="ctrl-btn close-btn" onclick="sendDoorCommand('CLOSE')">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <strong data-i18n="cmdClose">Lock Door Now</strong>
+                <small data-i18n="cmdCloseSub">Close immediately</small>
+              </button>
+            </div>
+
+            <div class="cmd-feedback">
+              <span id="lastCmdText" data-i18n="lastCmdIdle">Ready to transmit commands via Mosquitto.</span>
+              <code id="lastCmdTopic">Topic: thebarewire/sec6/lab/door/cmd</code>
+            </div>
+
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+              <div class="card-title" style="margin-bottom:12px;font-size:14px" data-i18n="analyticsTitle">Access Analytics Breakdown</div>
+              <div class="chart-wrap">
+                <div class="donut-box">
+                  <svg width="150" height="150" viewBox="0 0 150 150">
+                    <circle cx="75" cy="75" r="56" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="16"></circle>
+                    <circle id="donutGranted" cx="75" cy="75" r="56" fill="none" stroke="#10b981" stroke-width="16" stroke-dasharray="0 352" stroke-linecap="round" transform="rotate(-90 75 75)"></circle>
+                    <circle id="donutDenied" cx="75" cy="75" r="56" fill="none" stroke="#f43f5e" stroke-width="16" stroke-dasharray="0 352" stroke-opacity="0" stroke-linecap="round" transform="rotate(-90 75 75)"></circle>
+                  </svg>
+                  <div class="donut-center">
+                    <strong id="donutRate">100%</strong>
+                    <span data-i18n="authRate">Auth Rate</span>
+                  </div>
+                </div>
+                <div class="legend-list">
+                  <div class="legend-row">
+                    <div class="legend-left"><span class="swatch" style="background:var(--emerald)"></span><span data-i18n="legGranted">RFID Granted</span></div>
+                    <strong id="legGrantedVal">0</strong>
+                  </div>
+                  <div class="legend-row">
+                    <div class="legend-left"><span class="swatch" style="background:var(--violet)"></span><span data-i18n="legRemote">Remote Admin</span></div>
+                    <strong id="legRemoteVal">0</strong>
+                  </div>
+                  <div class="legend-row">
+                    <div class="legend-left"><span class="swatch" style="background:var(--rose)"></span><span data-i18n="legDenied">Denied / Alerts</span></div>
+                    <strong id="legDeniedVal">0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CURRENTLY INSIDE LAB -->
+          <div class="card" style="display:flex;flex-direction:column">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="insideTitle">Live Occupancy (Inside Lab)</div>
+                <div class="card-subtitle" data-i18n="insideSub">First scan checks in • Second scan checks out</div>
+              </div>
+              <button class="btn btn-ghost" style="padding:5px 10px;font-size:11.5px" onclick="resetOccupancy()" data-i18n="btnResetOcc">Reset All Out</button>
+            </div>
+
+            <div class="inside-list" id="insideList" style="flex:1"></div>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12px;color:var(--text-muted)" data-i18n="simLabel">Quick Demo Simulator (No Card Needed):</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="pill-btn" onclick="simulateScan('23 30 7F FE','Admin','granted')">+ Admin</button>
+                <button class="pill-btn" onclick="simulateScan('2F 58 23 1D','Elpop','granted')">+ Elpop</button>
+                <button class="pill-btn" style="color:var(--rose)" onclick="simulateScan('B0 38 BE 58','','denied')">! Unknown</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE ATTENDANCE TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="logTitle">Live Attendance &amp; Access History</div>
+              <div class="card-subtitle" data-i18n="logSub">Automatically saved locally • Ready for Excel export</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-emerald" onclick="exportCSV()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="btnExport">Export Excel (CSV)</span>
+              </button>
+              <button class="btn btn-danger" onclick="clearLogs()" data-i18n="btnClear">Clear Logs</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-group">
+              <button class="pill-btn active" onclick="setFilter('all', this)" data-i18n="fltAll">All Events</button>
+              <button class="pill-btn" onclick="setFilter('granted', this)" data-i18n="fltGranted">Granted</button>
+              <button class="pill-btn" onclick="setFilter('denied', this)" data-i18n="fltDenied">Denied</button>
+              <button class="pill-btn" onclick="setFilter('remote', this)" data-i18n="fltRemote">Remote</button>
+            </div>
+            <input type="text" class="search-input" id="searchInput" oninput="renderLogs()" placeholder="Search name or card UID..." />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="colTime">Timestamp</th>
+                  <th data-i18n="colUser">User</th>
+                  <th data-i18n="colUid">Card UID</th>
+                  <th data-i18n="colAction">Action / Duration</th>
+                  <th data-i18n="colStatus">Status</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: AUTHORIZED CARDS ================= -->
+      <section class="tab-pane" id="tab-users">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="cardsTitle">Registered RFID Cards Directory</div>
+              <div class="card-subtitle" data-i18n="cardsSub">Matches ESP32 authorized users list • You can also assign display names here</div>
+            </div>
+            <button class="btn btn-primary" onclick="openAddCardModal()" data-i18n="btnAddCard">+ Map New Card</button>
+          </div>
+          <div class="users-grid" id="cardsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: ARCHITECTURE & MQTT MONITOR ================= -->
+      <section class="tab-pane" id="tab-architecture">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="archTitle">System Block Diagram &amp; Data Flow</div>
+              <div class="card-subtitle" data-i18n="archSub">End-to-end IoT architecture from RFID sensor to Live Web Dashboard</div>
+            </div>
+            <span class="badge checkin">MQTT 3.1.1 • Two-Way</span>
+          </div>
+
+          <div class="arch-flow">
+            <div class="arch-node">
+              <div class="kpi-ico blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+              <h4>1. RFID RC522</h4>
+              <p>Reads 13.56MHz card UID over SPI (SCK:13, MISO:26, MOSI:27, SS:14)</p>
+              <span class="arch-tag">SPI Input</span>
+            </div>
+
+            <div class="arch-node highlight">
+              <div class="kpi-ico violet">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+              </div>
+              <h4>2. ESP32 (38-Pin)</h4>
+              <p>Validates UID, runs Non-Blocking Wi-Fi/MQTT, controls hardware</p>
+              <span class="arch-tag">Control Logic</span>
+            </div>
+
+            <div class="arch-node">
+              <div class="kpi-ico emerald">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <h4>3. Actuators &amp; UI</h4>
+              <p>Servo (25°/68°), I2C LCD 16x2, Green/Red LEDs &amp; Active Buzzer</p>
+              <span class="arch-tag">Local Feedback</span>
+            </div>
+
+            <div class="arch-node highlight">
+              <div class="kpi-ico amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              </div>
+              <h4>4. EMQX Cloud + Edge</h4>
+              <p>EMQX Cloud (TCP 1883 / WSS 8084) with Auto-Failover to Local Mosquitto</p>
+              <span class="arch-tag">Cloud Pub/Sub</span>
+            </div>
+
+            <div class="arch-node">
+              <div class="kpi-ico blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <h4>5. Web Dashboard</h4>
+              <p>Live occupancy, attendance CSV export, security alerts &amp; remote lock</p>
+              <span class="arch-tag">WebSockets</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MQTT Topic</th>
+                  <th>Direction</th>
+                  <th>Payload Format</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="uid-code">thebarewire/sec6/lab/access/events</code></td>
+                  <td><span class="badge checkin">ESP32 → Cloud → Dashboard</span></td>
+                  <td><code>{"uid":"23 30 7F FE","user":"Admin","status":"granted"}</code></td>
+                  <td>Real-time RFID access logging &amp; intrusion alert trigger</td>
+                </tr>
+                <tr>
+                  <td><code class="uid-code">thebarewire/sec6/lab/door/status</code></td>
+                  <td><span class="badge granted">ESP32 → Cloud (Retained)</span></td>
+                  <td><code>OPEN</code> / <code>CLOSED</code></td>
+                  <td>Synchronizes live physical door state immediately on load</td>
+                </tr>
+                <tr>
+                  <td><code class="uid-code">thebarewire/sec6/lab/door/cmd</code></td>
+                  <td><span class="badge remote">Dashboard → Cloud → ESP32</span></td>
+                  <td><code>PULSE</code> / <code>OPEN</code> / <code>CLOSE</code></td>
+                  <td>Global two-way remote actuator control over WSS</td>
+                </tr>
+                <tr>
+                  <td><code class="uid-code">thebarewire/sec6/lab/device/online</code></td>
+                  <td><span class="badge checkout">ESP32 LWT (Retained)</span></td>
+                  <td><code>ONLINE</code> / <code>OFFLINE</code></td>
+                  <td>Instant hardware disconnect detection via MQTT Last Will</td>
+                </tr>
+                <tr>
+                  <td><code class="uid-code">thebarewire/sec6/lab/device/telemetry</code></td>
+                  <td><span class="badge checkin">ESP32 Heartbeat (10s)</span></td>
+                  <td><code>{"rssi":-54,"ip":"10.x","uptime":120,"mode":"CLOUD"}</code></td>
+                  <td>Live Wi-Fi signal strength, IP &amp; failover status monitoring</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LIVE MQTT RAW MONITOR -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="termTitle">Live MQTT Packet Inspector</div>
+              <div class="card-subtitle" data-i18n="termSub">Raw incoming &amp; outgoing frames over WebSockets (Port 9001)</div>
+            </div>
+            <button class="btn btn-ghost" onclick="clearTerminal()" data-i18n="btnClearTerm">Clear Console</button>
+          </div>
+          <div class="terminal" id="mqttTerminal"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: ABOUT & TEAM ================= -->
+      <section class="tab-pane" id="tab-about">
+        <div class="hero-box">
+          <div>
+            <span class="badge checkin" style="margin-bottom:10px">IoT Academic Project • Section 6 • Dec 13, 2026</span>
+            <h2 style="font-size:24px;margin-bottom:6px">Lab Access Control &amp; Attendance System</h2>
+            <p style="color:var(--text-muted);max-width:680px;font-size:14px">
+              A resilient, two-way IoT security and smart attendance solution built by <strong>The Bare Wire</strong>.
+              Combines ESP32 edge validation (continues working offline if Wi-Fi drops) with local Mosquitto MQTT messaging,
+              real-time occupancy tracking, instant unauthorized-access alerts, and remote door actuation.
+            </p>
+          </div>
+          <div style="text-align:center;background:var(--bg-card);padding:16px 24px;border-radius:14px;border:1px solid var(--border)">
+            <div style="font-size:12px;color:var(--text-muted)">Team Name</div>
+            <div style="font-size:22px;font-weight:800;color:var(--primary)">The Bare Wire</div>
+            <div style="font-size:12px;color:var(--emerald);margin-top:2px">8 Engineering Members</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="teamTitle">Team Roster — The Bare Wire</div>
+              <div class="card-subtitle" data-i18n="teamSub">Faculty of Computers &amp; Artificial Intelligence • IoT Course Project</div>
+            </div>
+          </div>
+
+          <div class="team-grid">
+            <div class="member-card"><div class="member-num">1</div><div><strong>Abo El Ela Magdy Sayed Mohamed</strong><span>ID: 110732</span></div></div>
+            <div class="member-card"><div class="member-num">2</div><div><strong>Basem Mohammed Abdelfatah Ebead</strong><span>ID: 111102</span></div></div>
+            <div class="member-card"><div class="member-num">3</div><div><strong>Ahmed Ezzat Hussein</strong><span>ID: 111474</span></div></div>
+            <div class="member-card"><div class="member-num">4</div><div><strong>Ahmed Abdelmageed Mohamed</strong><span>ID: 0111912</span></div></div>
+            <div class="member-card"><div class="member-num">5</div><div><strong>Ahmed Gaber Ahmed Allam</strong><span>ID: 111385</span></div></div>
+            <div class="member-card"><div class="member-num">6</div><div><strong>Bavly Reda Boshra Mikhail</strong><span>ID: 110097</span></div></div>
+            <div class="member-card"><div class="member-num">7</div><div><strong>Ehab Mohamed Gomaa Abo Gomaa</strong><span>ID: 111162</span></div></div>
+            <div class="member-card"><div class="member-num">8</div><div><strong>Anton Ayman Aziz</strong><span>ID: 112523</span></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= BROKER SETTINGS MODAL ================= -->
+  <div class="modal-backdrop" id="brokerModal">
+    <div class="modal">
+      <div class="card-header" style="margin-bottom:14px">
+        <div class="card-title" data-i18n="modalBrokerTitle">MQTT Cloud &amp; Local Connection</div>
+        <button class="icon-btn" onclick="closeBrokerModal()">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="fillPresetInModal('cloud')">☁️ EMQX Cloud (WSS)</button>
+        <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="fillPresetInModal('local')">💻 Local Mosquitto</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Broker Host / IP</label>
+          <input type="text" id="cfgHost" class="form-control" value="broker.emqx.io" placeholder="broker.emqx.io or 127.0.0.1" />
+        </div>
+        <div class="form-group">
+          <label>Port</label>
+          <input type="number" id="cfgPort" class="form-control" value="8084" />
+        </div>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr 1fr">
+        <div class="form-group">
+          <label>Protocol</label>
+          <select id="cfgProtocol" class="form-control">
+            <option value="wss">wss:// (Secure Cloud)</option>
+            <option value="ws">ws:// (Local / Plain)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>WebSocket Path</label>
+          <input type="text" id="cfgPath" class="form-control" value="/mqtt" placeholder="/mqtt or /" />
+        </div>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr 1fr">
+        <div class="form-group">
+          <label>Username (Optional)</label>
+          <input type="text" id="cfgUser" class="form-control" placeholder="Leave empty if anonymous" />
+        </div>
+        <div class="form-group">
+          <label>Password (Optional)</label>
+          <input type="password" id="cfgPass" class="form-control" placeholder="Optional" />
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">
+        <strong>Cloud Mode:</strong> Works globally from any phone/laptop (HTTPS ready).<br/>
+        <strong>Local Failover:</strong> Use <code>ws://127.0.0.1:9001/</code> if lab internet drops.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-ghost" onclick="closeBrokerModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveBrokerConfig()">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD CARD MODAL ================= -->
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal">
+      <div class="card-header" style="margin-bottom:14px">
+        <div class="card-title">Map Authorized RFID Card</div>
+        <button class="icon-btn" onclick="closeAddCardModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Card UID (Hex with spaces)</label>
+        <input type="text" id="newCardUid" class="form-control" placeholder="e.g. 2F 58 23 1D" />
+      </div>
+      <div class="form-group">
+        <label>User Name</label>
+        <input type="text" id="newCardName" class="form-control" style="font-family:var(--font)" placeholder="e.g. Elpop" />
+      </div>
+      <div class="form-group">
+        <label>Role / Label</label>
+        <input type="text" id="newCardRole" class="form-control" style="font-family:var(--font)" placeholder="e.g. Lab Student / Admin" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-ghost" onclick="closeAddCardModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewCard()">Save Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    /* =========================================================================
+       1. PURE JAVASCRIPT MQTT 3.1.1 OVER WEBSOCKETS CLIENT (100% OFFLINE READY)
+       Zero external CDN dependencies — works natively with Mosquitto 2.x WS!
+       ========================================================================= */
+    class PureMqttClient {
+      constructor(opts) {
+        this.protocol = opts.protocol || 'wss';
+        this.host = opts.host || 'broker.emqx.io';
+        this.port = opts.port || 8084;
+        this.path = opts.path !== undefined ? opts.path : '/mqtt';
+        this.username = opts.username || '';
+        this.password = opts.password || '';
+        this.clientId = 'LabDash_' + Math.random().toString(16).slice(2, 8);
+        this.onConnect = opts.onConnect || (() => {});
+        this.onDisconnect = opts.onDisconnect || (() => {});
+        this.onMessage = opts.onMessage || (() => {});
+        this.onLog = opts.onLog || (() => {});
+
+        this.ws = null;
+        this.connected = false;
+        this.packetId = 1;
+        this.pingTimer = null;
+        this.reconnectTimer = null;
+        this.manualClose = false;
+        this.rxBuffer = new Uint8Array(0);
+        this.encoder = new TextEncoder();
+        this.decoder = new TextDecoder();
+      }
+
+      _encodeStr(str) {
+        const bytes = this.encoder.encode(str);
+        const out = new Uint8Array(2 + bytes.length);
+        out[0] = (bytes.length >> 8) & 0xff;
+        out[1] = bytes.length & 0xff;
+        out.set(bytes, 2);
+        return out;
+      }
+
+      _encodeRemLen(len) {
+        const out = [];
+        do {
+          let d = len % 128;
+          len = Math.floor(len / 128);
+          if (len > 0) d |= 0x80;
+          out.push(d);
+        } while (len > 0);
+        return new Uint8Array(out);
+      }
+
+      _buildPacket(headerByte, chunks) {
+        let total = 0;
+        for (const c of chunks) total += c.length;
+        const rem = this._encodeRemLen(total);
+        const pkt = new Uint8Array(1 + rem.length + total);
+        pkt[0] = headerByte;
+        pkt.set(rem, 1);
+        let offset = 1 + rem.length;
+        for (const c of chunks) {
+          pkt.set(c, offset);
+          offset += c.length;
+        }
+        return pkt;
+      }
+
+      connect() {
+        this.disconnect(true);
+        this.manualClose = false;
+        const cleanPath = this.path ? (this.path.startsWith('/') ? this.path : '/' + this.path) : '/';
+        const url = `${this.protocol}://${this.host}:${this.port}${cleanPath}`;
+        this.onLog('sys', `Connecting to ${url} ...`);
+        try {
+          this.ws = new WebSocket(url, 'mqtt');
+          this.ws.binaryType = 'arraybuffer';
+        } catch (err) {
+          this.onLog('err', `WebSocket init failed: ${err.message}`);
+          this._scheduleReconnect();
+          return;
+        }
+
+        this.ws.onopen = () => {
+          const proto = new Uint8Array([0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04]); // MQTT v3.1.1
+          let flags = 0x02; // Clean session
+          if (this.username) flags |= 0x80;
+          if (this.username && this.password) flags |= 0x40;
+          const keepAlive = new Uint8Array([flags, 0x00, 0x1e]); // 30s keepalive
+
+          const chunks = [proto, keepAlive, this._encodeStr(this.clientId)];
+          if (this.username) chunks.push(this._encodeStr(this.username));
+          if (this.username && this.password) chunks.push(this._encodeStr(this.password));
+
+          this.ws.send(this._buildPacket(0x10, chunks));
+        };
+
+        this.ws.onmessage = (ev) => {
+          const incoming = new Uint8Array(ev.data);
+          const merged = new Uint8Array(this.rxBuffer.length + incoming.length);
+          merged.set(this.rxBuffer, 0);
+          merged.set(incoming, this.rxBuffer.length);
+          this.rxBuffer = merged;
+          this._parseBuffer();
+        };
+
+        this.ws.onerror = () => {
+          this.onLog('err', `Connection error on ${this.protocol}://${this.host}:${this.port}${this.path}`);
+        };
+
+        this.ws.onclose = () => {
+          const wasConnected = this.connected;
+          this.connected = false;
+          clearInterval(this.pingTimer);
+          this.pingTimer = null;
+          if (wasConnected) this.onLog('err', 'Disconnected from Mosquitto broker.');
+          this.onDisconnect();
+          if (!this.manualClose) this._scheduleReconnect();
+        };
+      }
+
+      _scheduleReconnect() {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = setTimeout(() => {
+          if (!this.manualClose) this.connect();
+        }, 4000);
+      }
+
+      _parseBuffer() {
+        while (this.rxBuffer.length >= 2) {
+          const header = this.rxBuffer[0];
+          const type = header >> 4;
+          const flags = header & 0x0f;
+
+          let multiplier = 1;
+          let remLen = 0;
+          let pos = 1;
+          let incomplete = false;
+          while (true) {
+            if (pos >= this.rxBuffer.length) { incomplete = true; break; }
+            const byte = this.rxBuffer[pos++];
+            remLen += (byte & 0x7f) * multiplier;
+            if ((byte & 0x80) === 0) break;
+            multiplier *= 128;
+          }
+          if (incomplete || this.rxBuffer.length < pos + remLen) break;
+
+          const body = this.rxBuffer.subarray(pos, pos + remLen);
+          this.rxBuffer = this.rxBuffer.subarray(pos + remLen);
+
+          if (type === 2) { // CONNACK
+            const rc = body[1];
+            if (rc === 0) {
+              this.connected = true;
+              this.onLog('sys', `Connected as ${this.clientId} (MQTT 3.1.1)`);
+              this.pingTimer = setInterval(() => {
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                  this.ws.send(new Uint8Array([0xc0, 0x00]));
+                }
+              }, 20000);
+              this.onConnect();
+            } else {
+              this.onLog('err', `Broker refused connection (CONNACK code ${rc})`);
+              this.ws.close();
+            }
+          } else if (type === 3) { // PUBLISH
+            const qos = (flags >> 1) & 0x03;
+            const retain = (flags & 0x01) === 1;
+            const topicLen = (body[0] << 8) | body[1];
+            const topic = this.decoder.decode(body.subarray(2, 2 + topicLen));
+            let offset = 2 + topicLen;
+            if (qos > 0) {
+              if (qos === 1 && this.ws && this.ws.readyState === WebSocket.OPEN) {
+                this.ws.send(new Uint8Array([0x40, 0x02, body[offset], body[offset + 1]]));
+              }
+              offset += 2;
+            }
+            const payload = this.decoder.decode(body.subarray(offset));
+            this.onMessage(topic, payload, retain);
+          }
+        }
+      }
+
+      subscribe(topics) {
+        if (!this.connected || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+        const pid = this.packetId++;
+        if (this.packetId > 65000) this.packetId = 1;
+        const chunks = [new Uint8Array([(pid >> 8) & 0xff, pid & 0xff])];
+        for (const t of topics) {
+          chunks.push(this._encodeStr(t));
+          chunks.push(new Uint8Array([0x00])); // QoS 0
+        }
+        this.ws.send(this._buildPacket(0x82, chunks));
+        this.onLog('sys', `Subscribed to: ${topics.join(', ')}`);
+      }
+
+      publish(topic, payload) {
+        if (!this.connected || !this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
+        const chunks = [this._encodeStr(topic), this.encoder.encode(String(payload))];
+        this.ws.send(this._buildPacket(0x30, chunks));
+        return true;
+      }
+
+      disconnect(silent = false) {
+        this.manualClose = true;
+        clearInterval(this.pingTimer);
+        clearTimeout(this.reconnectTimer);
+        this.pingTimer = null;
+        this.reconnectTimer = null;
+        if (this.ws) {
+          try {
+            if (this.ws.readyState === WebSocket.OPEN) {
+              this.ws.send(new Uint8Array([0xe0, 0x00]));
+            }
+            this.ws.close();
+          } catch (_) {}
+          this.ws = null;
+        }
+        this.connected = false;
+        if (!silent) this.onDisconnect();
+      }
+    }
+
+    /* =========================================================================
+       2. APPLICATION STATE & STORAGE
+       ========================================================================= */
+    const TOPICS = {
+      events: 'thebarewire/sec6/lab/access/events',
+      status: 'thebarewire/sec6/lab/door/status',
+      cmd: 'thebarewire/sec6/lab/door/cmd',
+      online: 'thebarewire/sec6/lab/device/online',
+      telemetry: 'thebarewire/sec6/lab/device/telemetry'
+    };
+
+    const PRESETS = {
+      cloud: { mode: 'cloud', protocol: 'wss', host: 'broker.emqx.io', port: 8084, path: '/mqtt', user: '', pass: '' },
+      local: { mode: 'local', protocol: 'ws', host: '127.0.0.1', port: 9001, path: '/', user: '', pass: '' }
+    };
+
+    const DEFAULT_CARDS = [
+      { uid: '23 30 7F FE', name: 'Admin', role: 'Lab Administrator' },
+      { uid: '2F 58 23 1D', name: 'Elpop', role: 'Authorized Member' }
+    ];
+
+    const state = {
+      config: JSON.parse(localStorage.getItem('tbw_mqtt_cfg_v2') || JSON.stringify(PRESETS.cloud)),
+      logs: JSON.parse(localStorage.getItem('tbw_logs') || '[]'),
+      inside: JSON.parse(localStorage.getItem('tbw_inside') || '{}'),
+      cards: JSON.parse(localStorage.getItem('tbw_cards') || JSON.stringify(DEFAULT_CARDS)),
+      doorStatus: 'CLOSED',
+      espOnline: false,
+      telemetry: { rssi: null, ip: '--.--.--.--', uptime: 0, mode: 'CLOUD' },
+      filter: 'all',
+      soundEnabled: true,
+      lang: localStorage.getItem('tbw_lang') || 'en',
+      theme: localStorage.getItem('tbw_theme') || 'dark'
+    };
+
+    let mqtt = null;
+    let audioCtx = null;
+
+    function persist() {
+      localStorage.setItem('tbw_logs', JSON.stringify(state.logs.slice(0, 300)));
+      localStorage.setItem('tbw_inside', JSON.stringify(state.inside));
+      localStorage.setItem('tbw_cards', JSON.stringify(state.cards));
+    }
+
+    /* =========================================================================
+       3. TRANSLATIONS (EN / AR)
+       ========================================================================= */
+    const I18N = {
+      en: {
+        brandSub: 'The Bare Wire • Smart Lab',
+        navMain: 'Operations',
+        navTech: 'IoT & Presentation',
+        tabDashboard: 'Live Dashboard',
+        tabUsers: 'Authorized Cards',
+        tabArch: 'Architecture & MQTT',
+        tabAbout: 'Project & Team',
+        brokerLabel: 'Mosquitto Broker',
+        btnConfig: 'Config',
+        titleDashboard: 'Lab Access Control & Attendance',
+        subtitleDashboard: 'Real-time ESP32 + RFID + MQTT WebSockets Monitoring',
+        btnSound: 'Sound',
+        alertTitle: 'SECURITY ALERT: Unauthorized RFID Card Detected!',
+        btnDismiss: 'Dismiss',
+        kpiDoor: 'Door Status',
+        kpiDoorSub: 'Live synced from ESP32 servo',
+        kpiInside: 'Currently Inside Lab',
+        kpiInsideSub: 'Smart Check-In / Check-Out tracker',
+        kpiGranted: 'Granted Access',
+        kpiDenied: 'Security Alerts',
+        kpiDeniedSub: 'No unauthorized attempts yet',
+        remoteTitle: 'Remote Door Control (Two-Way MQTT)',
+        remoteSub: 'Publishes live actuator commands directly to ESP32 servo',
+        cmdPulse: 'Pulse Open (3s)',
+        cmdPulseSub: 'Auto-close after 3s',
+        cmdOpen: 'Unlock / Hold Open',
+        cmdOpenSub: 'Keep door unlocked',
+        cmdClose: 'Lock Door Now',
+        cmdCloseSub: 'Close immediately',
+        lastCmdIdle: 'Ready to transmit commands via Mosquitto.',
+        analyticsTitle: 'Access Analytics Breakdown',
+        authRate: 'Auth Rate',
+        legGranted: 'RFID Granted',
+        legRemote: 'Remote Admin',
+        legDenied: 'Denied / Alerts',
+        insideTitle: 'Live Occupancy (Inside Lab)',
+        insideSub: 'First scan checks in • Second scan checks out',
+        btnResetOcc: 'Reset All Out',
+        simLabel: 'Quick Demo Simulator (No Card Needed):',
+        logTitle: 'Live Attendance & Access History',
+        logSub: 'Automatically saved locally • Ready for Excel export',
+        btnExport: 'Export Excel (CSV)',
+        btnClear: 'Clear Logs',
+        fltAll: 'All Events',
+        fltGranted: 'Granted',
+        fltDenied: 'Denied',
+        fltRemote: 'Remote',
+        colTime: 'Timestamp',
+        colUser: 'User',
+        colUid: 'Card UID',
+        colAction: 'Action / Duration',
+        colStatus: 'Status',
+        cardsTitle: 'Registered RFID Cards Directory',
+        cardsSub: 'Matches ESP32 authorized users list • You can also assign display names here',
+        btnAddCard: '+ Map New Card',
+        archTitle: 'System Block Diagram & Data Flow',
+        archSub: 'End-to-end IoT architecture from RFID sensor to Live Web Dashboard',
+        termTitle: 'Live MQTT Packet Inspector',
+        termSub: 'Raw incoming & outgoing frames over WebSockets (Port 9001)',
+        btnClearTerm: 'Clear Console',
+        teamTitle: 'Team Roster — The Bare Wire',
+        teamSub: 'Faculty of Computers & Artificial Intelligence • IoT Course Project',
+        modalBrokerTitle: 'MQTT Cloud & Local Connection', teleLink: 'Broker Mode', teleRssi: 'ESP32 Wi-Fi Signal', teleIp: 'ESP32 Local IP', teleUptime: 'Device Uptime'
+      },
+      ar: {
+        brandSub: 'فريق The Bare Wire • المعمل الذكي',
+        navMain: 'التشغيل والمراقبة',
+        navTech: 'معمارية الـ IoT والعرض',
+        tabDashboard: 'لوحة التحكم الحية',
+        tabUsers: 'الكروت المصرح لها',
+        tabArch: 'معمارية النظام والـ MQTT',
+        tabAbout: 'عن المشروع والفريق',
+        brokerLabel: 'سيرفر Mosquitto',
+        btnConfig: 'إعدادات',
+        titleDashboard: 'نظام التحكم في دخول المعمل والحضور',
+        subtitleDashboard: 'مراقبة لحظية عبر ESP32 + RFID + MQTT WebSockets',
+        btnSound: 'الصوت',
+        alertTitle: 'تنبيه أمني: محاولة دخول بكارت RFID غير مصرح له!',
+        btnDismiss: 'إغلاق',
+        kpiDoor: 'حالة الباب الآن',
+        kpiDoorSub: 'متزامنة لحظيًا من سيرفو الـ ESP32',
+        kpiInside: 'المتواجدون داخل المعمل',
+        kpiInsideSub: 'تتبع ذكي للدخول والخروج (Check-In/Out)',
+        kpiGranted: 'عمليات الدخول الناجحة',
+        kpiDenied: 'التنبيهات الأمنية',
+        kpiDeniedSub: 'لا توجد محاولات مرفوضة حتى الآن',
+        remoteTitle: 'التحكم في الباب عن بُعد (Two-Way MQTT)',
+        remoteSub: 'إرسال أوامر فتح وقفل لحظية مباشرة لبوردة الـ ESP32',
+        cmdPulse: 'فتح مؤقت (3 ثواني)',
+        cmdPulseSub: 'يقفل أوتوماتيك بعد 3 ثواني',
+        cmdOpen: 'فتح دائم للباب',
+        cmdOpenSub: 'إبقاء الباب مفتوحًا',
+        cmdClose: 'قفل الباب فورًا',
+        cmdCloseSub: 'إغلاق فوري للسيرفو',
+        lastCmdIdle: 'جاهز لإرسال الأوامر عبر Mosquitto.',
+        analyticsTitle: 'إحصائيات محاولات الدخول',
+        authRate: 'نسبة القبول',
+        legGranted: 'دخول بالكارت',
+        legRemote: 'فتح عن بُعد',
+        legDenied: 'مرفوض / تنبيهات',
+        insideTitle: 'المتواجدون داخل المعمل حاليًا',
+        insideSub: 'أول سحبة تسجل دخول • تاني سحبة تسجل خروج',
+        btnResetOcc: 'تسجيل خروج الكل',
+        simLabel: 'محاكي تجريبي سريع (بدون كارت):',
+        logTitle: 'سجل الحضور والانصراف الحي',
+        logSub: 'محفوظ تلقائيًا في المتصفح • جاهز للتحميل Excel',
+        btnExport: 'تحميل Excel (CSV)',
+        btnClear: 'مسح السجل',
+        fltAll: 'الكل',
+        fltGranted: 'مقبول',
+        fltDenied: 'مرفوض',
+        fltRemote: 'عن بُعد',
+        colTime: 'الوقت والتاريخ',
+        colUser: 'المستخدم',
+        colUid: 'رقم الكارت UID',
+        colAction: 'الحركة / المدة',
+        colStatus: 'الحالة',
+        cardsTitle: 'دليل كروت الـ RFID المصرح لها',
+        cardsSub: 'مطابق لقائمة الـ ESP32 مع إمكانية تعريف أسماء إضافية هنا',
+        btnAddCard: '+ إضافة كارت',
+        archTitle: 'معمارية النظام (Block Diagram) ومسار البيانات',
+        archSub: 'رحلة البيانات من قارئ الـ RFID حتى لوحة التحكم الحية',
+        termTitle: 'مراقب حزم الـ MQTT المباشر',
+        termSub: 'عرض الرسائل الواردة والصادرة لحظيًا عبر WebSockets (بورت 9001)',
+        btnClearTerm: 'مسح الشاشة',
+        teamTitle: 'أعضاء فريق The Bare Wire',
+        teamSub: 'كلية الحاسبات والذكاء الاصطناعي • مشروع مادة إنترنت الأشياء',
+        modalBrokerTitle: 'إعدادات الكلاود والـ Local Broker', teleLink: 'وضع الاتصال', teleRssi: 'إشارة واي فاي ESP32', teleIp: 'عنوان IP البوردة', teleUptime: 'مدة التشغيل'
+      }
+    };
+
+    function applyLang() {
+      const lang = state.lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('searchInput').placeholder = lang === 'ar' ? 'ابحث بالاسم أو رقم الكارت...' : 'Search name or card UID...';
+      renderAll();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'en' ? 'ar' : 'en';
+      localStorage.setItem('tbw_lang', state.lang);
+      applyLang();
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('light', state.theme === 'light');
+      document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙' : '☀️';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('tbw_theme', state.theme);
+      applyTheme();
+    }
+
+    /* =========================================================================
+       4. WEB AUDIO ALERTS (OFFLINE SOUND FEEDBACK)
+       ========================================================================= */
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        if (type === 'denied') {
+          [0, 0.16, 0.32].forEach(offset => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(520, now + offset);
+            gain.gain.setValueAtTime(0.12, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + offset); osc.stop(now + offset + 0.13);
+          });
+        } else {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.17);
+        }
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      showToast(state.soundEnabled ? 'Alert sounds enabled' : 'Alert sounds muted', 'info');
+    }
+
+    /* =========================================================================
+       5. MQTT CONNECTION & MESSAGE HANDLING
+       ========================================================================= */
+    function setMqttStatusUI(mode) {
+      const pill = document.getElementById('mqttStatusPill');
+      const txt = document.getElementById('mqttStatusText');
+      pill.className = 'status-pill ' + mode;
+      if (mode === 'connected') txt.textContent = state.lang === 'ar' ? 'متصل بـ MQTT' : 'MQTT Connected';
+      else if (mode === 'connecting') txt.textContent = state.lang === 'ar' ? 'جاري الاتصال...' : 'Connecting...';
+      else txt.textContent = state.lang === 'ar' ? 'غير متصل' : 'Disconnected';
+    }
+
+    function updateModeButtons() {
+      const isCloud = state.config.protocol === 'wss' || String(state.config.host).includes('emqx');
+      document.getElementById('btnModeCloud').classList.toggle('active', isCloud);
+      document.getElementById('btnModeLocal').classList.toggle('active', !isCloud);
+      const modeEl = document.getElementById('teleMode');
+      if (modeEl) {
+        modeEl.textContent = isCloud ? 'EMQX CLOUD (WSS)' : 'LOCAL EDGE (WS)';
+        modeEl.style.color = isCloud ? 'var(--primary)' : 'var(--amber)';
+      }
+    }
+
+    function applyPreset(name) {
+      state.config = { ...PRESETS[name] };
+      localStorage.setItem('tbw_mqtt_cfg_v2', JSON.stringify(state.config));
+      connectMqtt();
+    }
+
+    function fillPresetInModal(name) {
+      const p = PRESETS[name];
+      document.getElementById('cfgHost').value = p.host;
+      document.getElementById('cfgPort').value = p.port;
+      document.getElementById('cfgProtocol').value = p.protocol;
+      document.getElementById('cfgPath').value = p.path;
+      document.getElementById('cfgUser').value = p.user;
+      document.getElementById('cfgPass').value = p.pass;
+    }
+
+    function renderEspHealth() {
+      const pill = document.getElementById('espStatusPill');
+      const txt = document.getElementById('espStatusText');
+      if (state.espOnline) {
+        pill.className = 'esp-pill online';
+        txt.textContent = state.lang === 'ar' ? 'ESP32 متصل' : 'ESP32 Online';
+      } else {
+        pill.className = 'esp-pill offline';
+        txt.textContent = state.lang === 'ar' ? 'ESP32 غير متصل' : 'ESP32 Offline';
+      }
+      const t = state.telemetry;
+      document.getElementById('teleRssi').textContent = t.rssi !== null ? `${t.rssi} dBm` : '-- dBm';
+      document.getElementById('teleIp').textContent = t.ip || '--.--.--.--';
+      const s = Number(t.uptime) || 0;
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      document.getElementById('teleUptime').textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    function handleOnlineStatus(raw) {
+      const val = String(raw || '').trim().toUpperCase();
+      state.espOnline = (val === 'ONLINE');
+      renderEspHealth();
+    }
+
+    function handleTelemetry(raw) {
+      try {
+        const d = JSON.parse(raw);
+        state.espOnline = true;
+        state.telemetry = {
+          rssi: d.rssi !== undefined ? d.rssi : state.telemetry.rssi,
+          ip: d.ip || state.telemetry.ip,
+          uptime: d.uptime !== undefined ? d.uptime : state.telemetry.uptime,
+          mode: d.mode || state.telemetry.mode
+        };
+        renderEspHealth();
+      } catch (_) {}
+    }
+
+    function connectMqtt() {
+      const { protocol, host, port, path, user, pass } = state.config;
+      const cleanPath = path ? (path.startsWith('/') ? path : '/' + path) : '/';
+      document.getElementById('sidebarBrokerUrl').textContent = `${protocol || 'wss'}://${host}:${port}${cleanPath}`;
+      updateModeButtons();
+      setMqttStatusUI('connecting');
+
+      if (mqtt) mqtt.disconnect(true);
+      mqtt = new PureMqttClient({
+        protocol: protocol || 'wss',
+        host,
+        port: Number(port) || 8084,
+        path: cleanPath,
+        username: user,
+        password: pass,
+        onConnect: () => {
+          setMqttStatusUI('connected');
+          mqtt.subscribe([TOPICS.events, TOPICS.status, TOPICS.online, TOPICS.telemetry]);
+          const label = String(host).includes('emqx') ? 'EMQX Cloud' : host;
+          showToast(`Connected to ${label} (${port})`, 'success');
+        },
+        onDisconnect: () => {
+          setMqttStatusUI('disconnected');
+        },
+        onMessage: (topic, payload, retain) => {
+          logTerminal('in', `${topic} ${retain ? '[RETAINED]' : ''} → ${payload}`);
+          if (topic === TOPICS.status) {
+            handleDoorStatus(payload);
+          } else if (topic === TOPICS.events) {
+            handleAccessEvent(payload);
+          } else if (topic === TOPICS.online) {
+            handleOnlineStatus(payload);
+          } else if (topic === TOPICS.telemetry) {
+            handleTelemetry(payload);
+          }
+        },
+        onLog: (kind, msg) => logTerminal(kind, msg)
+      });
+      mqtt.connect();
+    }
+
+    function handleDoorStatus(raw) {
+      const val = String(raw || '').trim().toUpperCase();
+      if (val !== 'OPEN' && val !== 'CLOSED') return;
+      state.doorStatus = val;
+      renderDoorCard();
+    }
+
+    function handleAccessEvent(raw) {
+      let data;
+      try {
+        data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      } catch (e) {
+        logTerminal('err', 'Invalid JSON payload: ' + raw);
+        return;
+      }
+
+      const uid = String(data.uid || 'UNKNOWN').trim().toUpperCase();
+      const status = String(data.status || 'denied').toLowerCase() === 'granted' ? 'granted' : 'denied';
+      const mapped = state.cards.find(c => c.uid.toUpperCase() === uid);
+      let user = String(data.user || '').trim();
+      if (!user && mapped) user = mapped.name;
+      if (!user) user = status === 'denied' ? (state.lang === 'ar' ? 'كارت غير معروف' : 'Unknown Card') : 'Member';
+
+      const now = Date.now();
+      let action = 'Denied';
+      let durationText = '';
+
+      if (status === 'granted') {
+        if (uid === 'REMOTE') {
+          action = 'Remote Open';
+        } else if (state.inside[uid]) {
+          const mins = Math.max(1, Math.round((now - state.inside[uid].since) / 60000));
+          const secs = Math.max(1, Math.round((now - state.inside[uid].since) / 1000));
+          durationText = secs < 60 ? `${secs}s` : `${mins}m`;
+          action = 'Check-Out';
+          delete state.inside[uid];
+        } else {
+          action = 'Check-In';
+          state.inside[uid] = { uid, user, since: now };
+        }
+        playTone('granted');
+        showToast(`${user} — ${action}`, 'success');
+      } else {
+        action = 'Unauthorized';
+        playTone('denied');
+        triggerSecurityBanner(uid);
+        showToast(`SECURITY ALERT: Denied UID ${uid}`, 'error');
+      }
+
+      state.logs.unshift({
+        id: now + Math.floor(Math.random() * 1000),
+        ts: now,
+        uid,
+        user,
+        status,
+        action,
+        duration: durationText
+      });
+
+      persist();
+      renderAll();
+    }
+
+    function sendDoorCommand(cmd) {
+      const ok = mqtt && mqtt.publish(TOPICS.cmd, cmd);
+      const timeStr = new Date().toLocaleTimeString();
+      if (ok) {
+        logTerminal('out', `${TOPICS.cmd} ← ${cmd}`);
+        document.getElementById('lastCmdText').textContent =
+          (state.lang === 'ar' ? `آخر أمر مُرسل: ${cmd} الساعة ${timeStr}` : `Last command sent: ${cmd} at ${timeStr}`);
+        showToast(`Command "${cmd}" sent to ESP32`, 'success');
+      } else {
+        showToast('Not connected to Mosquitto! Check broker config.', 'error');
+        openBrokerModal();
+      }
+    }
+
+    function simulateScan(uid, user, status) {
+      const payload = JSON.stringify({ uid, user, status });
+      logTerminal('in', `[SIM] ${TOPICS.events} → ${payload}`);
+      handleAccessEvent(payload);
+      if (status === 'granted') {
+        handleDoorStatus('OPEN');
+        setTimeout(() => handleDoorStatus('CLOSED'), 2500);
+      }
+    }
+
+    /* =========================================================================
+       6. RENDERING UI
+       ========================================================================= */
+    function renderDoorCard() {
+      const isOpen = state.doorStatus === 'OPEN';
+      const card = document.getElementById('doorKpiCard');
+      const val = document.getElementById('doorStatusValue');
+      const ico = document.getElementById('doorKpiIco');
+      card.classList.toggle('door-open-card', isOpen);
+
+      if (state.lang === 'ar') {
+        val.textContent = isOpen ? 'مفتوح (OPEN)' : 'مقفول (CLOSED)';
+      } else {
+        val.textContent = isOpen ? 'OPEN' : 'CLOSED';
+      }
+      val.style.color = isOpen ? 'var(--emerald)' : 'var(--text)';
+      ico.className = 'kpi-ico ' + (isOpen ? 'emerald' : 'amber');
+      ico.innerHTML = isOpen
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    }
+
+    function renderKPIs() {
+      const insideArr = Object.values(state.inside);
+      const grantedAll = state.logs.filter(l => l.status === 'granted');
+      const remoteCnt = grantedAll.filter(l => l.uid === 'REMOTE').length;
+      const rfidGrantedCnt = grantedAll.length - remoteCnt;
+      const deniedLogs = state.logs.filter(l => l.status === 'denied');
+
+      document.getElementById('insideCountValue').textContent = insideArr.length;
+      document.getElementById('grantedCountValue').textContent = grantedAll.length;
+      document.getElementById('deniedCountValue').textContent = deniedLogs.length;
+      document.getElementById('totalEventsSub').textContent = state.lang === 'ar'
+        ? `إجمالي ${state.logs.length} عملية مسجلة`
+        : `${state.logs.length} total scan events logged`;
+
+      const alertBadge = document.getElementById('alertNavBadge');
+      alertBadge.textContent = deniedLogs.length;
+      alertBadge.classList.toggle('show', deniedLogs.length > 0);
+
+      if (deniedLogs.length > 0) {
+        const last = deniedLogs[0];
+        document.getElementById('lastAlertSub').textContent = state.lang === 'ar'
+          ? `آخر محاولة: ${last.uid} (${formatTime(last.ts)})`
+          : `Last: ${last.uid} at ${formatTime(last.ts)}`;
+      }
+
+      // Donut Chart (circumference = 2 * pi * 56 ≈ 351.86)
+      const C = 351.86;
+      const total = state.logs.length;
+      const gPct = total ? (grantedAll.length / total) : 1;
+      const dPct = total ? (deniedLogs.length / total) : 0;
+
+      const gLen = gPct * C;
+      const dLen = dPct * C;
+      const gCircle = document.getElementById('donutGranted');
+      const dCircle = document.getElementById('donutDenied');
+      gCircle.setAttribute('stroke-dasharray', `${gLen.toFixed(1)} ${C}`);
+      gCircle.setAttribute('stroke-opacity', gLen > 0.1 ? '1' : '0');
+      dCircle.setAttribute('stroke-dasharray', `${dLen.toFixed(1)} ${C}`);
+      dCircle.setAttribute('stroke-dashoffset', `-${gLen.toFixed(1)}`);
+      dCircle.setAttribute('stroke-opacity', dLen > 0.1 ? '1' : '0');
+      document.getElementById('donutRate').textContent = total ? Math.round(gPct * 100) + '%' : '—';
+
+      document.getElementById('legGrantedVal').textContent = rfidGrantedCnt;
+      document.getElementById('legRemoteVal').textContent = remoteCnt;
+      document.getElementById('legDeniedVal').textContent = deniedLogs.length;
+    }
+
+    function renderInsideList() {
+      const box = document.getElementById('insideList');
+      const people = Object.values(state.inside);
+      if (people.length === 0) {
+        box.innerHTML = `<div class="empty-state">${
+          state.lang === 'ar'
+            ? 'المعمل فارغ حاليًا. اسحب كارت RFID مصرح له لتسجيل الدخول.'
+            : 'Lab is currently empty. Scan an authorized RFID card to check in.'
+        }</div>`;
+        return;
+      }
+
+      box.innerHTML = people.map(p => {
+        const initials = (p.user || '?').slice(0, 2).toUpperCase();
+        return `
+          <div class="inside-item">
+            <div class="avatar">${escapeHtml(initials)}</div>
+            <div class="inside-info">
+              <strong>${escapeHtml(p.user)}</strong>
+              <span>${escapeHtml(p.uid)} • ${state.lang === 'ar' ? 'دخل' : 'In'} ${formatTime(p.since)}</span>
+            </div>
+            <span class="badge granted">${state.lang === 'ar' ? 'بالداخل' : 'Inside'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById('logsTableBody');
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      const rows = state.logs.filter(l => {
+        if (state.filter === 'granted' && l.status !== 'granted') return false;
+        if (state.filter === 'denied' && l.status !== 'denied') return false;
+        if (state.filter === 'remote' && l.uid !== 'REMOTE') return false;
+        if (q && !(l.user.toLowerCase().includes(q) || l.uid.toLowerCase().includes(q) || l.action.toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:30px">${
+          state.lang === 'ar' ? 'لا توجد سجلات مطابقة بعد.' : 'No access events recorded yet.'
+        }</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((l, idx) => {
+        let actClass = 'denied';
+        if (l.action === 'Check-In') actClass = 'checkin';
+        else if (l.action === 'Check-Out') actClass = 'checkout';
+        else if (l.action === 'Remote Open') actClass = 'remote';
+
+        const dur = l.duration ? ` (${l.duration})` : '';
+        return `
+          <tr>
+            <td style="color:var(--text-dim)">${rows.length - idx}</td>
+            <td style="font-family:var(--mono);font-size:12px">${formatDateTime(l.ts)}</td>
+            <td><strong>${escapeHtml(l.user)}</strong></td>
+            <td><span class="uid-code">${escapeHtml(l.uid)}</span></td>
+            <td><span class="badge ${actClass}">${escapeHtml(l.action + dur)}</span></td>
+            <td><span class="badge ${l.status}">${l.status.toUpperCase()}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = state.cards.map((c, idx) => {
+        const isInside = Boolean(state.inside[c.uid.toUpperCase()]);
+        const lastLog = state.logs.find(l => l.uid.toUpperCase() === c.uid.toUpperCase());
+        return `
+          <div class="user-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="avatar">${escapeHtml(c.name.slice(0, 2).toUpperCase())}</div>
+                <div>
+                  <strong style="font-size:14px">${escapeHtml(c.name)}</strong>
+                  <div style="font-size:11.5px;color:var(--text-muted)">${escapeHtml(c.role || 'Member')}</div>
+                </div>
+              </div>
+              <span class="badge ${isInside ? 'granted' : 'checkout'}">${isInside ? 'Inside' : 'Outside'}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+              <span class="uid-code">${escapeHtml(c.uid)}</span>
+              <span style="font-size:11px;color:var(--text-dim)">${lastLog ? 'Last: ' + formatTime(lastLog.ts) : 'No scans yet'}</span>
+            </div>
+            ${idx >= 2 ? `<button class="btn btn-danger" style="padding:5px 10px;font-size:11px;align-self:flex-end" onclick="removeCard(${idx})">Remove</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderDoorCard();
+      renderKPIs();
+      renderInsideList();
+      renderLogs();
+      renderCards();
+      renderEspHealth();
+    }
+
+    /* =========================================================================
+       7. HELPERS & ACTIONS
+       ========================================================================= */
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function setFilter(f, btn) {
+      state.filter = f;
+      document.querySelectorAll('.filter-group .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderLogs();
+    }
+
+    function triggerSecurityBanner(uid) {
+      const b = document.getElementById('securityBanner');
+      document.getElementById('securityBannerMsg').textContent = state.lang === 'ar'
+        ? `تم رفض الكارت (${uid}) الساعة ${formatTime(Date.now())} — تم تفعيل البازر واللمبة الحمراء على البوردة.`
+        : `Unauthorized Card UID (${uid}) rejected at ${formatTime(Date.now())} — Red LED & Buzzer triggered on ESP32.`;
+      b.classList.remove('show');
+      void b.offsetWidth;
+      b.classList.add('show');
+    }
+
+    function dismissBanner() {
+      document.getElementById('securityBanner').classList.remove('show');
+    }
+
+    function resetOccupancy() {
+      state.inside = {};
+      persist();
+      renderAll();
+      showToast('Lab occupancy reset to 0', 'info');
+    }
+
+    function clearLogs() {
+      if (!confirm(state.lang === 'ar' ? 'هل تريد مسح سجل الحضور بالكامل؟' : 'Clear all attendance logs?')) return;
+      state.logs = [];
+      persist();
+      renderAll();
+    }
+
+    function exportCSV() {
+      if (state.logs.length === 0) {
+        showToast('No records to export yet.', 'warn');
+        return;
+      }
+      const header = ['Timestamp', 'User', 'Card UID', 'Action', 'Duration', 'Status'];
+      const lines = [header.join(',')];
+      state.logs.forEach(l => {
+        const row = [
+          `"${formatDateTime(l.ts)}"`,
+          `"${String(l.user).replace(/"/g, '""')}"`,
+          `"${l.uid}"`,
+          `"${l.action}"`,
+          `"${l.duration || '-'}"`,
+          `"${l.status.toUpperCase()}"`
+        ];
+        lines.push(row.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Lab_Attendance_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Attendance Excel (CSV) exported!', 'success');
+    }
+
+    function logTerminal(type, text) {
+      const term = document.getElementById('mqttTerminal');
+      const div = document.createElement('div');
+      div.className = 'term-line';
+      const cls = type === 'in' ? 'term-in' : type === 'out' ? 'term-out' : type === 'err' ? 'term-err' : 'term-topic';
+      const tag = type === 'in' ? '[RX]' : type === 'out' ? '[TX]' : type === 'err' ? '[ERR]' : '[SYS]';
+      div.innerHTML = `<span class="term-time">${formatTime(Date.now())}</span> <span class="${cls}">${tag}</span> ${escapeHtml(text)}`;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+      while (term.children.length > 150) term.removeChild(term.firstChild);
+    }
+
+    function clearTerminal() {
+      document.getElementById('mqttTerminal').innerHTML = '';
+    }
+
+    function showToast(msg, kind = 'info') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = `toast ${kind}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    function openBrokerModal() {
+      document.getElementById('cfgHost').value = state.config.host;
+      document.getElementById('cfgPort').value = state.config.port;
+      document.getElementById('cfgProtocol').value = state.config.protocol || 'wss';
+      document.getElementById('cfgPath').value = state.config.path || '/mqtt';
+      document.getElementById('cfgUser').value = state.config.user || '';
+      document.getElementById('cfgPass').value = state.config.pass || '';
+      document.getElementById('brokerModal').classList.add('open');
+    }
+
+    function closeBrokerModal() {
+      document.getElementById('brokerModal').classList.remove('open');
+    }
+
+    function saveBrokerConfig() {
+      state.config = {
+        protocol: document.getElementById('cfgProtocol').value || 'wss',
+        host: document.getElementById('cfgHost').value.trim() || 'broker.emqx.io',
+        port: Number(document.getElementById('cfgPort').value) || 8084,
+        path: document.getElementById('cfgPath').value.trim() || '/mqtt',
+        user: document.getElementById('cfgUser').value.trim(),
+        pass: document.getElementById('cfgPass').value
+      };
+      localStorage.setItem('tbw_mqtt_cfg_v2', JSON.stringify(state.config));
+      closeBrokerModal();
+      connectMqtt();
+    }
+
+    function openAddCardModal() {
+      document.getElementById('newCardUid').value = '';
+      document.getElementById('newCardName').value = '';
+      document.getElementById('newCardRole').value = 'Lab Student';
+      document.getElementById('cardModal').classList.add('open');
+    }
+
+    function closeAddCardModal() {
+      document.getElementById('cardModal').classList.remove('open');
+    }
+
+    function saveNewCard() {
+      const uid = document.getElementById('newCardUid').value.trim().toUpperCase();
+      const name = document.getElementById('newCardName').value.trim();
+      const role = document.getElementById('newCardRole').value.trim() || 'Member';
+      if (!uid || !name) {
+        showToast('Please enter both Card UID and Name.', 'warn');
+        return;
+      }
+      state.cards.push({ uid, name, role });
+      persist();
+      renderCards();
+      closeAddCardModal();
+      showToast(`Mapped ${name} (${uid})`, 'success');
+    }
+
+    function removeCard(idx) {
+      state.cards.splice(idx, 1);
+      persist();
+      renderCards();
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleDateString() + ' ' + formatTime(ts);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function updateClock() {
+      document.getElementById('liveClock').textContent = new Date().toLocaleTimeString();
+    }
+
+    /* =========================================================================
+       8. BOOTSTRAP
+       ========================================================================= */
+    applyTheme();
+    applyLang();
+    updateClock();
+    setInterval(updateClock, 1000);
+    connectMqtt();
+  </script>
+</body>
+</html>
